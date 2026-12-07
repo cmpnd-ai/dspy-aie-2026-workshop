@@ -46,7 +46,7 @@ class StillRelevant(dspy.Signature):
 
     request: str = dspy.InputField(desc="the user's latest request")
     turn: str = dspy.InputField(desc="one past turn: thoughts, tool calls and results")
-    relevant: Relevant = dspy.OutputField()
+    relevant: Relevant = dspy.OutputField(desc="The work in progress still needs this turn.")
 
 
 class Rewrite(dspy.Signature):
