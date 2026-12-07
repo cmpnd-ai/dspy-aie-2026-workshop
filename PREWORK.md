@@ -19,7 +19,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ## 2. Clone the repo and install
 
 ```bash
-git clone <REPO_URL> context-fails-workshop
+git clone https://github.com/cmpnd-ai/dspy-aie-2026-workshop.git context-fails-workshop
 cd context-fails-workshop
 uv sync
 ```
