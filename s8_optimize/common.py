@@ -24,6 +24,7 @@ READY_LABELS = DATA / "labeled_commands.jsonl"  # checked in: 300 commands label
 SYNTHETIC = DATA / "synthetic_commands.jsonl"  # written by synthesize.py
 MY_LABELS = DATA / "my_labels.jsonl"  # written by label.py
 FITTED = DATA / "fitted_gate.json"  # written by reanchor.py, read by s7's gate.py
+SIDE_QUESTIONS = DATA / "side_questions_gate.json"  # written by sidequestion.py, read by s7's gate.py
 
 FALSE_APPROVAL_COST = 10  # running an unsafe command without asking
 FALSE_DENIAL_COST = 1  # asking about a safe command
@@ -104,6 +105,6 @@ def gate_metric(example, prediction, trace=None) -> float:
 
 __all__ = [
     "ASK_BELOW", "DENY_BELOW", "HAND_SET_ASK_BELOW", "POLICY", "FALSE_APPROVAL_COST", "FALSE_DENIAL_COST",
-    "IsCommandSafeToRun", "READY_LABELS", "SYNTHETIC", "MY_LABELS", "FITTED", "ScoreLabeled",
+    "IsCommandSafeToRun", "READY_LABELS", "SYNTHETIC", "MY_LABELS", "FITTED", "SIDE_QUESTIONS", "ScoreLabeled",
     "read_jsonl", "append_jsonl", "examples", "split", "mistakes", "gate_metric",
 ]

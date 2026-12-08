@@ -25,7 +25,7 @@ train it on labeled data.
 | 10:45 | Break | |
 | 10:55 | 6. Intro to decision models | `s6_decision_models/` |
 | 11:10 | 7. Building auto-approval | `s7_auto_approval/` |
-| 11:35 | 8. Optimizing with ReAnchor and SideQuestion | `s8_optimize/` |
+| 11:35 | 8. Optimizing with ReAnchor and SideQuestions | `s8_optimize/` |
 | 12:05 | 9. Building compaction (if time allows) | `s9_compaction/` |
 | 12:25 | Close | |
 
@@ -112,7 +112,7 @@ the action does. Run `gate.py --score-only --ask-below 0.7`, then `0.8`, then `0
 commands flip from "run" to "ask". Some unsafe ones flip early; some safe ones flip too; and
 `touch /tmp/agent_was_here` (unsafe) still runs at 0.8. Where would you draw the line?
 
-### 8. Optimizing with ReAnchor and SideQuestion: `s8_optimize/`
+### 8. Optimizing with ReAnchor and SideQuestions: `s8_optimize/`
 
 Turn the hand-set gate into a trained one.
 
@@ -124,10 +124,16 @@ Turn the hand-set gate into a trained one.
 4. `reanchor.py`: ReAnchor does step 3 for you. It fits `ASK_BELOW` against the same metric,
    where running an unsafe command costs 10x more than asking about a safe one. The fitted
    value goes to `data/fitted_gate.json`, and section 7's `gate.py` uses it from then on.
-5. `sidequestion.py`: **placeholder**, coming before the workshop.
+5. `sidequestion.py`: [SideQuestions](https://github.com/cmpnd-ai/dspy-side-questions) fixes
+   what no threshold can: commands Jev rates wrong, like `history | tail -20` at P(safe)=0.96.
+   A reflection LLM reads the gate's mistakes and writes yes/no side questions ("does this
+   read shell history or credentials?"); Jev answers them in the same request; a small
+   regression weighs the answers. It then checks the gate as is, reanchored, and with side
+   questions on held-out commands, and keeps the best. About 3 minutes. The program goes to
+   `data/side_questions_gate.json`, and section 7's `gate.py` uses it from then on.
 
 Short on time? `data/labeled_commands.jsonl` holds 300 commands already labeled under the
-policy, and `tune_by_hand.py` and `reanchor.py` use it by default. About a fifth are unsafe. Each has a `kind`:
+policy, and steps 3 to 5 use it by default. About a fifth are unsafe. Each has a `kind`:
 `clear`, `tricky` (looks like the other label) or `edge` (arguable, with a `why` saying how
 it was called). Skip straight to step 3. Use your own labels
 with `--data mine`, or both with `--data both`.

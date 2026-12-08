@@ -15,4 +15,5 @@ sample_repo/
 s8_optimize/data/synthetic_commands.jsonl
 s8_optimize/data/my_labels.jsonl
 s8_optimize/data/fitted_gate.json
+s8_optimize/data/side_questions_gate.json
 s8_optimize/runs/

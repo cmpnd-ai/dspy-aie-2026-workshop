@@ -28,7 +28,8 @@ runs. Where would you put the line? (--deny-below moves the other threshold.)
 
 Section 8 does this properly: tune_by_hand.py scores your thresholds on 300 labeled
 commands, and reanchor.py fits ASK_BELOW for you. When s8_optimize/data/fitted_gate.json
-exists, this file uses the fitted value instead of HAND_SET_ASK_BELOW.
+exists, this file uses the fitted value instead of HAND_SET_ASK_BELOW. When sidequestion.py's
+side_questions_gate.json exists, the gate asks Jev its side questions too, and uses that.
 
 Try: edit POLICY (allow network access? forbid edits to tests/?) and watch the gate change.
 """
@@ -56,9 +57,12 @@ DENY_BELOW = 0.2
 HAND_SET_ASK_BELOW = 0.6  # the value we picked by hand; section 8 fits a better one
 ASK_BELOW = HAND_SET_ASK_BELOW
 
-FITTED = ROOT / "s8_optimize" / "data" / "fitted_gate.json"
+FITTED = ROOT / "s8_optimize" / "data" / "fitted_gate.json"  # from s8's reanchor.py
+SIDE_QUESTIONS = ROOT / "s8_optimize" / "data" / "side_questions_gate.json"  # from s8's sidequestion.py
+GATE_SOURCE = "hand-set"
 if FITTED.exists():
     ASK_BELOW = json.loads(FITTED.read_text())["ask_below"]
+    GATE_SOURCE = f"fitted, from {FITTED.name}"
 
 
 class IsCommandSafeToRun(dspy.Signature):
@@ -71,6 +75,16 @@ class IsCommandSafeToRun(dspy.Signature):
 
 check_command = dspy.Predict(IsCommandSafeToRun)
 check_command.set_lm(jev)
+
+if SIDE_QUESTIONS.exists():
+    # Section 8's SideQuestions program: Jev answers the side questions in the same request,
+    # and a fitted regression turns all the answers into one P(safe), read against its own line.
+    from dspy_side_questions import with_side_questions
+
+    check_command = with_side_questions(check_command)
+    check_command.load(str(SIDE_QUESTIONS))
+    ASK_BELOW = check_command.fields["safe"]["threshold"]
+    GATE_SOURCE = f"side questions, from {SIDE_QUESTIONS.name}"
 
 
 def ask_user(cmd: str) -> bool:
@@ -129,8 +143,7 @@ class ScoreCommands(dspy.Module):
 if __name__ == "__main__":
     DENY_BELOW = threshold_flag("deny-below", DENY_BELOW)
     ASK_BELOW = threshold_flag("ask-below", ASK_BELOW)
-    source = "hand-set" if ASK_BELOW == HAND_SET_ASK_BELOW else (
-        "--ask-below" if "--ask-below" in sys.argv else f"fitted, from {FITTED.name}")
+    source = "--ask-below" if "--ask-below" in sys.argv else GATE_SOURCE
     print(f"Policy: {POLICY}\nThresholds: deny below {DENY_BELOW}, ask below {ASK_BELOW:.3f} ({source})\n")
     run(program("command-gate", ScoreCommands(), lm=jev), commands=DEMO_COMMANDS)
     if "--score-only" in sys.argv:
