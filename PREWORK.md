@@ -68,7 +68,7 @@ uv run python check_setup.py
 ```
 
 Every line should say PASS. A FAIL line says how to fix it. The check makes one small
-call to each model and sends traces to Cmpnd under the programs `setup-check` and
-`setup-check-jev`. Open platform.cmpnd.ai and you should see them.
+call to each model and sends a trace of each to Cmpnd. Open platform.cmpnd.ai and you should
+see both under All Traces.
 
 That's it. See you at 9:00.

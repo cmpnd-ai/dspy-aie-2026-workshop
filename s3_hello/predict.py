@@ -2,7 +2,7 @@
 
 Run it:  uv run python s3_hello/predict.py
 
-What to look for in the trace (program "hello-predict" on Cmpnd):
+What to look for in the trace (unnamed: under All Traces as "Predict-…"):
   1. The Predict span: the module, its signature and its instructions.
   2. The adapter's format step: DSPy turns the signature and inputs into chat messages.
   3. The LM call: the exact messages sent to the model, the reply, tokens and cost.
@@ -12,7 +12,7 @@ That is all a "prompt" is in DSPy: a signature, formatted by an adapter.
 
 import dspy
 
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, run, unnamed
 
 
 class Answer(dspy.Signature):
@@ -22,7 +22,7 @@ class Answer(dspy.Signature):
     answer: str = dspy.OutputField()
 
 
-qa = program("hello-predict", dspy.Predict(Answer))
+qa = unnamed(dspy.Predict(Answer))
 
 if __name__ == "__main__":
     pred = run(qa, question="What is context engineering, in one sentence?")

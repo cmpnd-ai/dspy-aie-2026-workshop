@@ -37,7 +37,7 @@ class ContextAgent(dspy.Module):
         return agent(request=request, history=prune(request, history))  # pruning
 
 
-agent = program("fix-all-together", ContextAgent())
+agent = program("coding-agent", ContextAgent())
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()

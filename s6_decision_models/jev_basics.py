@@ -15,7 +15,7 @@ probability, and plain Python owns the policy. A Noul's yes/no comes from a thre
 P(True); that threshold lives on the Predict (`predict.fields`), not in the model, and it
 is the number ReAnchor fits in section 8.
 
-In the trace (program "decision-basics"): each Jev call's question and its probabilities.
+In the trace (unnamed: under All Traces as "DecisionBasics-…"): each Jev call's question and its probabilities.
 Note how fast and cheap they are next to the frontier calls from section 4.
 """
 
@@ -23,7 +23,7 @@ import dspy
 from dspy.experimental import Choice, Noul, Score
 
 from workshop.config import jev
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, run, unnamed
 
 # --- Noul: a yes/no question ------------------------------------------------------
 
@@ -102,7 +102,7 @@ class DecisionBasics(dspy.Module):
         return dspy.Prediction()
 
 
-basics = program("decision-basics", DecisionBasics(), lm=jev)
+basics = unnamed(DecisionBasics(), lm=jev)
 
 if __name__ == "__main__":
     run(basics)

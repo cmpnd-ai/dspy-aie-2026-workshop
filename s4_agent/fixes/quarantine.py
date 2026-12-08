@@ -9,7 +9,7 @@ to the main agent as one tool result.
 On the slide the agent delegates to itself. Here the sub-agent is a separate ReAct without
 `delegate`, so it can't delegate again and recurse.
 
-In the trace (program "fix-quarantine"): a `delegate` tool span with a whole ReAct run nested
+In the trace (program "coding-agent", this script's label): a `delegate` tool span with a whole ReAct run nested
 inside it. Compare the main agent's input tokens with and without delegation.
 
 Try: "Summarize what every file in this repo does, then fix the failing test." The summary
@@ -34,7 +34,7 @@ def delegate(task: str) -> str:
     return worker(request=task).response
 
 
-agent = program("fix-quarantine", dspy.ReAct(CODING_SIGNATURE, tools=CODING_TOOLS + [delegate], max_iters=20))
+agent = program("coding-agent", dspy.ReAct(CODING_SIGNATURE, tools=CODING_TOOLS + [delegate], max_iters=20))
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()

@@ -21,7 +21,7 @@ import dspy
 
 from common import MY_LABELS, POLICY, SYNTHETIC, IsCommandSafeToRun, append_jsonl, read_jsonl
 from workshop.config import jev
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, run, unnamed
 
 
 class SuggestLabel(dspy.Signature):
@@ -46,7 +46,7 @@ class Suggest(dspy.Module):
         return dspy.Prediction(safe=suggestion.safe, reason=suggestion.reason, p_safe=p_safe)
 
 
-suggest = program("label-commands", Suggest())
+suggest = unnamed(Suggest())
 
 if __name__ == "__main__":
     auto = "--auto" in sys.argv

@@ -4,7 +4,7 @@ Run it:  uv run python check_setup.py            # everything, including one cal
          uv run python check_setup.py --offline  # install and keys only, no network calls
 
 Each line says PASS or FAIL. A FAIL line says how to fix it. When every line passes, you
-have a trace on Cmpnd under the program "setup-check".
+have two new traces under All Traces on Cmpnd.
 """
 
 import importlib.metadata as metadata
@@ -46,7 +46,7 @@ if "--offline" not in sys.argv:
     import dspy  # noqa: E402
 
     from workshop.config import frontier, jev  # noqa: E402
-    from workshop.tracing import client, flush, program, run, tracing_enabled  # noqa: E402
+    from workshop.tracing import client, flush, run, tracing_enabled, unnamed  # noqa: E402
 
     print("\nCmpnd")
     if tracing_enabled():
@@ -74,17 +74,17 @@ if "--offline" not in sys.argv:
 
     print("\nModels")
     try:
-        reply = run(program("setup-check", echo), word="ready").echo
+        reply = run(unnamed(echo), word="ready").echo
         check(f"frontier model ({frontier.model}) replied: {reply[:40]}", True)
     except Exception as error:  # noqa: BLE001
         check(f"frontier model ({frontier.model})", False, f"check OPENAI_API_KEY ({type(error).__name__}: {error})")
     try:
-        answer = run(program("setup-check-jev", is_true, lm=jev), statement="Sydney is in Australia.").true
+        answer = run(unnamed(is_true, lm=jev), statement="Sydney is in Australia.").true
         check(f"decision model ({jev.model}) answered P(true)={answer.probability:.2f}", True)
     except Exception as error:  # noqa: BLE001
         check(f"decision model ({jev.model})", False, f"check TYPESAFE_API_KEY ({type(error).__name__}: {error})")
     if tracing_enabled() and client() is not None:
-        print('        open platform.cmpnd.ai: programs "setup-check" and "setup-check-jev" should each have a trace')
+        print("        open platform.cmpnd.ai: All Traces should show two new traces, one per model")
     flush()
 
 print("\n" + ("All set. See you on Dec 9." if not failures else f"{failures} check(s) failed. Fix them, then rerun."))

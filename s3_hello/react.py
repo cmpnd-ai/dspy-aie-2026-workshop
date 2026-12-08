@@ -2,7 +2,7 @@
 
 Run it:  uv run python s3_hello/react.py
 
-What to look for in the trace (program "hello-react" on Cmpnd):
+What to look for in the trace (unnamed: under All Traces as "ReAct-…"):
   1. The ReAct span holds several LM calls, one per turn.
   2. Each turn the model writes a thought and picks tool calls; each tool call is its own
      span with its inputs and output.
@@ -13,7 +13,7 @@ What to look for in the trace (program "hello-react" on Cmpnd):
 
 import dspy
 
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, run, unnamed
 
 SCHEDULE = {
     "09:00": "Welcome",
@@ -40,8 +40,7 @@ def minutes_between(start: str, end: str) -> int:
     return (h2 * 60 + m2) - (h1 * 60 + m1)
 
 
-agent = program(
-    "hello-react",
+agent = unnamed(
     dspy.ReAct("question -> answer", tools=[get_schedule, minutes_between], max_iters=6),
 )
 

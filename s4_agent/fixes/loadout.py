@@ -7,7 +7,7 @@ The agent now carries ALL_TOOLS: the six coding tools plus a dozen it should nev
 would sit in the prompt on every turn. Instead, before each turn, Jev answers one closed
 question per tool: "will this request call this tool?" We keep the top k.
 
-In the trace (program "fix-loadout"): one Jev call per tool, then a ReAct span whose prompt
+In the trace (program "coding-agent", this script's label): one Jev call per tool, then a ReAct span whose prompt
 lists only the k tools that survived.
 
 Try: change K. Try a request that does need an odd tool ("email the team the test results").
@@ -57,7 +57,7 @@ class LoadoutAgent(dspy.Module):
         return agent(request=request, history=history)
 
 
-agent = program("fix-loadout", LoadoutAgent())
+agent = program("coding-agent", LoadoutAgent())
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()

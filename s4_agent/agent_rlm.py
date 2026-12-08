@@ -7,8 +7,8 @@ and the model writes Python to read only what it needs. Here the past turns arri
 `past_turns: list[str]`, so the model sees a preview of them, not the whole text, and they
 cost nothing until its code reads them. (RLM reserves the name `history` for itself.)
 
-Compare the two in Cmpnd: open a "coding-agent" trace and a "coding-agent-rlm" trace for the
-same request and look at input tokens per LM call.
+Compare the two in Cmpnd: both run as program "coding-agent". Open a ReAct trace and an RLM
+trace for the same request (the module class shows on each) and look at input tokens per LM call.
 """
 
 import sys
@@ -26,7 +26,7 @@ RLM_SIGNATURE = dspy.Signature(
     CODING_INSTRUCTIONS + "\n`past_turns` holds the earlier turns of this session, oldest first.",
 )
 
-agent = program("coding-agent-rlm", dspy.RLM(RLM_SIGNATURE, tools=CODING_TOOLS, sub_lm=cheap, max_iters=20))
+agent = program("coding-agent", dspy.RLM(RLM_SIGNATURE, tools=CODING_TOOLS, sub_lm=cheap, max_iters=20))
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()

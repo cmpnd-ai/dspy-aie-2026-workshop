@@ -9,7 +9,7 @@ to the cheap model with `llm_query(...)`. It loops until it calls SUBMIT(...).
 
 Here the input is a ~400 KB server log, far more than we'd want in a prompt.
 
-What to look for in the trace (program "hello-rlm" on Cmpnd):
+What to look for in the trace (unnamed: under All Traces as "RLM-…"):
   1. The first LM call: a preview of `log`, not the log itself. Compare its input tokens
      with the size of the log printed below.
   2. Interpreter spans: the code the model wrote and what it printed.
@@ -21,7 +21,7 @@ import random
 import dspy
 
 from workshop.config import cheap
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, run, unnamed
 
 SERVICES = ["auth", "billing", "search", "checkout", "notifications"]
 ERRORS = {
@@ -52,8 +52,7 @@ def make_log(lines: int = 6000, seed: int = 9) -> str:
     return "\n".join(out)
 
 
-reader = program(
-    "hello-rlm",
+reader = unnamed(
     dspy.RLM("log: str, question: str -> answer: str", sub_lm=cheap, max_iters=10),
 )
 

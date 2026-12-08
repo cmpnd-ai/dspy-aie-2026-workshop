@@ -16,7 +16,7 @@ end forward. Compare with s4_agent/fixes/summarize.py, which summarizes everythi
 --seed starts with eight earlier turns, five of them unrelated to the failing test.
 --max sets the limit (default 12, low so you see it fire during the workshop).
 
-In the trace (program "compaction"): the Jev pruning calls, then the ChainOfThought that
+In the trace (unnamed: under All Traces as "Compact-…"): the Jev pruning calls, then the ChainOfThought that
 wrote the briefing, in one trace.
 
 Try: make the briefing a structured output (facts, decisions, open_questions as lists).
@@ -33,7 +33,7 @@ from workshop.config import jev
 from workshop.repo import ensure_sample_repo, reset_sample_repo
 from workshop.sample_history import seeded_history
 from workshop.tools import CODING_TOOLS
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, program, run, unnamed
 
 MAX_MESSAGES = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 12
 
@@ -74,14 +74,14 @@ class Compact(dspy.Module):
         return dspy.Prediction(history=dspy.History(messages=[{"request": "Where are we?", "next_thought": brief}]))
 
 
-compactor = program("compaction", Compact())
+compactor = unnamed(Compact())
 
 
 def compact(request: str, history: dspy.History) -> dspy.History:
     return run(compactor, request=request, history=history).history
 
 
-agent = program("compaction-agent", dspy.ReAct(CODING_SIGNATURE, tools=CODING_TOOLS, max_iters=20))
+agent = program("coding-agent", dspy.ReAct(CODING_SIGNATURE, tools=CODING_TOOLS, max_iters=20))
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()

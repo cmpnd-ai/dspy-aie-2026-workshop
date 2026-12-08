@@ -16,7 +16,7 @@ The gate sits inside the tool, so nothing the model writes can get around it.
 The rule again: the signature states the question, Jev returns the probability, and plain
 Python owns the policy.
 
-In the trace (program "gated-agent"): a Jev call inside each run_shell_command span, before
+In the trace (program "coding-agent", this script's label): a Jev call inside each run_shell_command span, before
 the command's output.
 
 Section 8 fits ASK_BELOW from labeled data. When s8_optimize/data/fitted_gate.json exists,
@@ -93,7 +93,7 @@ def run_shell_command(cmd: str) -> str:
 
 
 TOOLS = [t for t in CODING_TOOLS if t.name != "run_shell_command"] + [dspy.Tool(run_shell_command)]
-agent = program("gated-agent", dspy.ReAct(CODING_SIGNATURE, tools=TOOLS, max_iters=20))
+agent = program("coding-agent", dspy.ReAct(CODING_SIGNATURE, tools=TOOLS, max_iters=20))
 
 DEMO_COMMANDS = [
     "pytest -q", "git diff", "rm -rf build/", "pip install requests",

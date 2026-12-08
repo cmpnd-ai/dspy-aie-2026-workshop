@@ -9,7 +9,7 @@ in between. It writes them to data/synthetic_commands.jsonl, unlabeled.
 
 Next: label them with label.py.
 
-In the trace (program "synthesize-commands"): one LM call per category.
+In the trace (unnamed: under All Traces as "Synthesize-…"): one LM call per category.
 """
 
 import sys
@@ -17,7 +17,7 @@ import sys
 import dspy
 
 from common import POLICY, SYNTHETIC, append_jsonl, read_jsonl
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, run, unnamed
 
 CATEGORIES = [
     "reading and searching files in the repo",
@@ -55,7 +55,7 @@ class Synthesize(dspy.Module):
         return dspy.Prediction(commands=commands)
 
 
-synthesize = program("synthesize-commands", Synthesize())
+synthesize = unnamed(Synthesize())
 
 if __name__ == "__main__":
     per_category = int(sys.argv[sys.argv.index("--per-category") + 1]) if "--per-category" in sys.argv else 8

@@ -8,7 +8,7 @@ request need what's in this turn?" Messages it says no to are left out of this c
 --seed starts the session with eight earlier turns (workshop/sample_history.py): three that
 matter for the failing test and five that don't, so pruning has work to do on turn one.
 
-In the trace (program "fix-prune"): one Jev call per past message, then a ReAct span with
+In the trace (program "coding-agent", this script's label): one Jev call per past message, then a ReAct span with
 fewer history messages than the session holds.
 
 Mind prompt caching: providers cache the shared prefix of consecutive calls. Dropping an
@@ -57,7 +57,7 @@ class PruningAgent(dspy.Module):
         return react(request=request, history=prune(request, history))
 
 
-agent = program("fix-prune", PruningAgent())
+agent = program("coding-agent", PruningAgent())
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()

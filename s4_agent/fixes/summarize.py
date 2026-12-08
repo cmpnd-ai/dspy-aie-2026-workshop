@@ -12,8 +12,8 @@ One change from the slide: on DSPy 3.5, ReAct renders only `request`, `next_thou
 would show the model the request and silently drop the briefing. So the briefing goes in
 `next_thought`, which ReAct renders as the agent's own earlier thought.
 
-In the trace (program "fix-summarize"): after the turn that crosses the limit, a separate
-"compact" trace with the ChainOfThought that wrote the briefing. The next turn's history
+In the trace (program "coding-agent", this script's label): after the turn that crosses the limit, a separate
+unnamed trace ("ChainOfThought-…") with the call that wrote the briefing. The next turn's history
 holds one message.
 """
 
@@ -25,7 +25,7 @@ from workshop.chat import CODING_SIGNATURE, banner, context_size
 from workshop.repo import ensure_sample_repo, reset_sample_repo
 from workshop.sample_history import seeded_history
 from workshop.tools import CODING_TOOLS
-from workshop.tracing import flush, program, run
+from workshop.tracing import flush, program, run, unnamed
 
 MAX_MESSAGES = 20
 
@@ -38,7 +38,7 @@ class Rewrite(dspy.Signature):
     briefing: str = dspy.OutputField()
 
 
-rewrite = program("compact", dspy.ChainOfThought(Rewrite))
+rewrite = unnamed(dspy.ChainOfThought(Rewrite))
 
 
 def compact(history: dspy.History) -> dspy.History:
@@ -47,7 +47,7 @@ def compact(history: dspy.History) -> dspy.History:
     return dspy.History(messages=[{"request": "Where are we?", "next_thought": brief}])
 
 
-agent = program("fix-summarize", dspy.ReAct(CODING_SIGNATURE, tools=CODING_TOOLS, max_iters=20))
+agent = program("coding-agent", dspy.ReAct(CODING_SIGNATURE, tools=CODING_TOOLS, max_iters=20))
 
 if __name__ == "__main__":
     ensure_sample_repo() if "--keep" in sys.argv else reset_sample_repo()
