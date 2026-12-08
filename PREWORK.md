@@ -56,6 +56,7 @@ Open `.env` and fill in:
 | Key | What it's for | Where to get it |
 |---|---|---|
 | `OPENAI_API_KEY` | The agent's frontier and cheap models | [platform.openai.com](https://platform.openai.com/api-keys) |
+| or `ANTHROPIC_API_KEY` | The same, on Claude: also switch the models in `workshop/models.py` | [console.anthropic.com](https://console.anthropic.com) |
 | `TYPESAFE_API_KEY` | Jev, the decision model | TypeSafe |
 | `CMPND_API_KEY` | Traces (skip it if `cmpnd login` worked) | platform.cmpnd.ai → Settings → API keys |
 

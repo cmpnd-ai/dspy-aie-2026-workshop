@@ -50,15 +50,19 @@ test. Each agent script rebuilds it from `sample_repo_pristine/` when it starts;
 
 ## The models
 
-`workshop/config.py` sets all three in one place:
+Three models, three roles:
 
-| Name | Model | Role |
-|---|---|---|
-| `frontier` | `openai/gpt-6-luna` | The agent: reasons, picks tools, writes code |
-| `cheap` | `openai/gpt-6-sol` | Reads and summarizes slices for RLM |
-| `jev` | `typesafe:jev-latest` | The decision model: closed questions, probabilities |
+| Name in code | Set by | Default | Role |
+|---|---|---|---|
+| `frontier` | `LARGE_MODEL` | `openai/gpt-6-luna` | The agent: reasons, picks tools, writes code |
+| `cheap` | `SMALL_MODEL` | `openai/gpt-6-sol` | Reads and summarizes slices for RLM |
+| `jev` | | `typesafe:jev-latest` | The decision model: closed questions, probabilities |
 
-Change one there and every script picks it up.
+**To use a different provider, edit `workshop/models.py`.** It names the large and small
+models, and every script picks them up. To use Claude, put `ANTHROPIC_API_KEY` in `.env`
+and swap in the two commented Anthropic lines there, then run `uv run python check_setup.py`.
+One catch: Claude refused `dspy.RLM`'s action prompt in our testing, so `s3_hello/rlm.py`
+and `s4_agent/agent_rlm.py` may not work on Claude. Everything else does.
 
 ## What's in each section
 
@@ -175,7 +179,8 @@ changes three things:
 ```
 check_setup.py            checks your install, keys, Cmpnd sign-in and models
 workshop/                 shared code
-  config.py               the three models and the RLM sandbox
+  models.py               the large and small models: edit this to switch providers
+  config.py               builds the three models and the RLM sandbox
   tracing.py              program names and Cmpnd traces
   tools.py                the coding tools, plus a dozen unconnected ones for loadout
   chat.py                 the agent's signature and instructions

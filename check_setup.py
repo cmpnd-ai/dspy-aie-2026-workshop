@@ -32,12 +32,14 @@ for package, version in [("dspy", "3.5.0"), ("cmpnd", "0.138.0"), ("dspy-monty-i
     check(f"{package} {installed or 'missing'}", installed == version, "run `uv sync` from the repo root")
 
 from workshop.config import ROOT  # noqa: E402 - loads .env
+from workshop.models import LARGE_MODEL, SMALL_MODEL, key_for  # noqa: E402
 from workshop.repo import REPO_DIR, ensure_sample_repo  # noqa: E402
 
 print("\nKeys")
 check(".env exists", (ROOT / ".env").exists(), "cp .env.example .env, then fill in the keys")
-for key in ("OPENAI_API_KEY", "TYPESAFE_API_KEY"):
-    check(f"{key} is set", bool(os.getenv(key)), f"add {key}=... to .env")
+needed = {key_for(LARGE_MODEL), key_for(SMALL_MODEL), "TYPESAFE_API_KEY"} - {None}
+for key in sorted(needed):
+    check(f"{key} is set", bool(os.getenv(key)), f"add {key}=... to .env (models are set in workshop/models.py)")
 
 ensure_sample_repo()
 check("sample_repo/ exists", REPO_DIR.exists(), "run any script; it copies sample_repo_pristine/")
@@ -77,7 +79,7 @@ if "--offline" not in sys.argv:
         reply = run(unnamed(echo), word="ready").echo
         check(f"frontier model ({frontier.model}) replied: {reply[:40]}", True)
     except Exception as error:  # noqa: BLE001
-        check(f"frontier model ({frontier.model})", False, f"check OPENAI_API_KEY ({type(error).__name__}: {error})")
+        check(f"frontier model ({frontier.model})", False, f"check {key_for(frontier.model) or 'the provider key'} ({type(error).__name__}: {error})")
     try:
         answer = run(unnamed(is_true, lm=jev), statement="Sydney is in Australia.").true
         check(f"decision model ({jev.model}) answered P(true)={answer.probability:.2f}", True)
