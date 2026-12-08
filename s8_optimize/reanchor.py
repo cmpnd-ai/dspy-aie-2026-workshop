@@ -1,4 +1,4 @@
-"""Section 8, step 3: train the decision program with ReAnchor.
+"""Section 8, step 4: train the decision program with ReAnchor.
 
 Run it:  uv run python s8_optimize/reanchor.py                # the ready-made labels
          uv run python s8_optimize/reanchor.py --data mine    # your labels from label.py
@@ -23,12 +23,21 @@ import json
 import sys
 
 import dspy
+from common import (
+    DENY_BELOW,
+    FITTED,
+    HAND_SET_ASK_BELOW,
+    MY_LABELS,
+    POLICY,
+    READY_LABELS,
+    IsCommandSafeToRun,
+    examples,
+    gate_metric,
+    read_jsonl,
+    split,
+)
 from dspy.experimental import ReAnchor
 
-from common import (
-    ASK_BELOW, DENY_BELOW, FITTED, MY_LABELS, POLICY, READY_LABELS, IsCommandSafeToRun,
-    examples, gate_metric, read_jsonl, split,
-)
 from workshop.config import jev
 from workshop.tracing import flush, optimize, program
 
@@ -53,10 +62,11 @@ if __name__ == "__main__":
     train_rows, val_rows = split(rows)
     print(f"{len(train_rows)} training and {len(val_rows)} validation commands (--data {choice})\n")
 
-    # Start from the hand-set policy: "run without asking" means P(safe) >= ASK_BELOW.
+    # Start from the hand-set policy: "run without asking" means P(safe) >= HAND_SET_ASK_BELOW.
+    # Always the hand-set value, even if fitted_gate.json exists, so reruns compare the same baseline.
     gate = dspy.Predict(IsCommandSafeToRun)
     gate.set_lm(jev)
-    gate.fields = {"safe": {"threshold": ASK_BELOW}}
+    gate.fields = {"safe": {"threshold": HAND_SET_ASK_BELOW}}
 
     before = mistakes(gate, val_rows)
     optimizer = ReAnchor(metric=gate_metric)
@@ -68,11 +78,12 @@ if __name__ == "__main__":
     fitted_ask_below = fitted.fields["safe"]["threshold"]
 
     report = optimizer.report
-    print(f"ASK_BELOW  before: {ASK_BELOW:.3f}   after: {fitted_ask_below:.3f}   (DENY_BELOW stays {DENY_BELOW})")
+    print(f"ASK_BELOW  before: {HAND_SET_ASK_BELOW:.3f}   after: {fitted_ask_below:.3f}"
+          f"   (DENY_BELOW stays {DENY_BELOW})")
     print(f"Metric on train:       {report['train_score_before']} -> {report['train_score']}")
     print(f"Metric on validation:  {report.get('val_score_before')} -> {report.get('val_score')}")
     print(f"Validation mistakes (false approvals, false denials): {before} -> {after}")
-    if fitted_ask_below == ASK_BELOW:
+    if fitted_ask_below == HAND_SET_ASK_BELOW:
         print("ReAnchor kept the hand-set threshold: no candidate beat it across folds.")
 
     FITTED.write_text(json.dumps({"ask_below": fitted_ask_below, "data": choice}, indent=2))

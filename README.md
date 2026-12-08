@@ -107,19 +107,27 @@ safe to run without asking, under this policy?" Below `DENY_BELOW` the gate refu
 the thresholds it asks you; above `ASK_BELOW` it runs the command. Edit `POLICY` and watch the
 decisions change. `--score-only` scores a list of commands without starting the agent.
 
+**Tune it by hand.** Jev's P(safe) for a command never changes when you move a threshold; only
+the action does. Run `gate.py --score-only --ask-below 0.7`, then `0.8`, then `0.9`, and watch
+commands flip from "run" to "ask". Some unsafe ones flip early; some safe ones flip too; and
+`touch /tmp/agent_was_here` (unsafe) still runs at 0.8. Where would you draw the line?
+
 ### 8. Optimizing with ReAnchor and SideQuestion: `s8_optimize/`
 
 Turn the hand-set gate into a trained one.
 
 1. `synthesize.py`: the frontier model writes commands across categories to `data/synthetic_commands.jsonl`.
 2. `label.py`: you label them; the frontier model suggests a label and Jev shows its P(safe).
-3. `reanchor.py`: ReAnchor fits `ASK_BELOW` against a metric where running an unsafe
-   command costs 10x more than asking about a safe one. The fitted value goes to
-   `data/fitted_gate.json`, and section 7's `gate.py` uses it from then on.
-4. `sidequestion.py`: **placeholder**, coming before the workshop.
+3. `tune_by_hand.py`: section 7's hand-tuning, measured. It asks Jev once per labeled
+   command, prints how safe and unsafe commands spread across P(safe), and scores each
+   threshold you try (`--ask-below 0.6 0.75 0.8`) on training and validation. Pick yours.
+4. `reanchor.py`: ReAnchor does step 3 for you. It fits `ASK_BELOW` against the same metric,
+   where running an unsafe command costs 10x more than asking about a safe one. The fitted
+   value goes to `data/fitted_gate.json`, and section 7's `gate.py` uses it from then on.
+5. `sidequestion.py`: **placeholder**, coming before the workshop.
 
 Short on time? `data/labeled_commands.jsonl` holds 300 commands already labeled under the
-policy, and `reanchor.py` uses it by default. About a fifth are unsafe. Each has a `kind`:
+policy, and `tune_by_hand.py` and `reanchor.py` use it by default. About a fifth are unsafe. Each has a `kind`:
 `clear`, `tricky` (looks like the other label) or `edge` (arguable, with a `why` saying how
 it was called). Skip straight to step 3. Use your own labels
 with `--data mine`, or both with `--data both`.

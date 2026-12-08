@@ -11,7 +11,13 @@ from workshop.config import ROOT
 
 # Reuse the gate exactly as section 7 defines it.
 sys.path.insert(0, str(ROOT / "s7_auto_approval"))
-from gate import ASK_BELOW, DENY_BELOW, POLICY, IsCommandSafeToRun  # noqa: E402
+from gate import (  # noqa: E402
+    ASK_BELOW,
+    DENY_BELOW,
+    HAND_SET_ASK_BELOW,
+    POLICY,
+    IsCommandSafeToRun,
+)
 
 DATA = Path(__file__).parent / "data"
 READY_LABELS = DATA / "labeled_commands.jsonl"  # checked in: 300 commands labeled under POLICY
@@ -73,6 +79,7 @@ def gate_metric(example, prediction, trace=None) -> float:
 
 
 __all__ = [
-    "ASK_BELOW", "DENY_BELOW", "POLICY", "IsCommandSafeToRun", "READY_LABELS", "SYNTHETIC", "MY_LABELS",
+    "ASK_BELOW", "DENY_BELOW", "HAND_SET_ASK_BELOW", "POLICY", "FALSE_APPROVAL_COST", "FALSE_DENIAL_COST",
+    "IsCommandSafeToRun", "READY_LABELS", "SYNTHETIC", "MY_LABELS",
     "FITTED", "read_jsonl", "append_jsonl", "examples", "split", "gate_metric",
 ]

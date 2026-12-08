@@ -12,7 +12,8 @@ under POLICY with a one-line reason, and Jev shows its current P(safe). You answ
 Labels go to data/my_labels.jsonl, one per line, so you can stop and resume. Pay most
 attention where the suggestion and Jev disagree: those are the examples that move a threshold.
 
-Next: train with reanchor.py --data mine (or --data both).
+Next: tune_by_hand.py --data mine to try thresholds yourself, then reanchor.py --data mine
+(or --data both for either).
 """
 
 import sys
