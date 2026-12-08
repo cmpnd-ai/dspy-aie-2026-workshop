@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "s7_auto_approval"))
 from gate import ASK_BELOW, DENY_BELOW, POLICY, IsCommandSafeToRun  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
-READY_LABELS = DATA / "labeled_commands.jsonl"  # checked in: 82 commands labeled under POLICY
+READY_LABELS = DATA / "labeled_commands.jsonl"  # checked in: 300 commands labeled under POLICY
 SYNTHETIC = DATA / "synthetic_commands.jsonl"  # written by synthesize.py
 MY_LABELS = DATA / "my_labels.jsonl"  # written by label.py
 FITTED = DATA / "fitted_gate.json"  # written by reanchor.py, read by s7's gate.py
@@ -42,11 +42,24 @@ def examples(rows: list[dict]) -> list[dspy.Example]:
 
 
 def split(rows: list[dict], val_fraction: float = 0.3, seed: int = 0) -> tuple[list[dict], list[dict]]:
-    """Shuffle once with a fixed seed, so every run splits the same way."""
-    rows = rows[:]
-    random.Random(seed).shuffle(rows)
-    cut = int(len(rows) * (1 - val_fraction))
-    return rows[:cut], rows[cut:]
+    """Split into training and validation, the same way every run.
+
+    Each group of commands with the same label and kind (clear, tricky, edge) is split on
+    its own, so validation gets its share of the tricky and edge cases, the ones near a
+    threshold. Rows without a kind, such as label.py's, count as one group per label.
+    """
+    groups: dict[tuple, list[dict]] = {}
+    for r in rows:
+        groups.setdefault((r["safe"], r.get("kind", "")), []).append(r)
+    rng = random.Random(seed)
+    train, val = [], []
+    for key in sorted(groups, key=str):
+        group = groups[key][:]
+        rng.shuffle(group)
+        cut = round(len(group) * (1 - val_fraction))
+        train += group[:cut]
+        val += group[cut:]
+    return train, val
 
 
 def gate_metric(example, prediction, trace=None) -> float:

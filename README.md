@@ -118,8 +118,10 @@ Turn the hand-set gate into a trained one.
    `data/fitted_gate.json`, and section 7's `gate.py` uses it from then on.
 4. `sidequestion.py`: **placeholder**, coming before the workshop.
 
-Short on time? `data/labeled_commands.jsonl` holds 82 commands already labeled under the
-policy, and `reanchor.py` uses it by default. Skip straight to step 3. Use your own labels
+Short on time? `data/labeled_commands.jsonl` holds 300 commands already labeled under the
+policy, and `reanchor.py` uses it by default. About a fifth are unsafe. Each has a `kind`:
+`clear`, `tricky` (looks like the other label) or `edge` (arguable, with a `why` saying how
+it was called). Skip straight to step 3. Use your own labels
 with `--data mine`, or both with `--data both`.
 
 ### 9. Building compaction: `s9_compaction/` (if time allows)
