@@ -152,6 +152,10 @@ changes three things:
 ## Troubleshooting
 
 - **No Cmpnd, or bad Wi-Fi:** set `CMPND_DISABLED=1` in `.env`. Everything runs the same; traces stay local.
+- **Traces in the wrong Cmpnd org:** the scripts use the `CMPND_API_KEY` in `.env`, even if
+  your shell exports another. The `cmpnd` CLI doesn't read `.env`: it uses your shell's key,
+  then the one `cmpnd login` stored. To point the CLI at the same org, run
+  `export CMPND_API_KEY="$(grep -E '^CMPND_API_KEY=' .env | cut -d= -f2-)"` first.
 - **The same answer every time:** DSPy caches identical requests, so a repeat run replays
   in seconds. Change a word in the request, or add `cache=False` to the model in
   `workshop/config.py`. (Leave the cache on for `jev` while running `reanchor.py`: ReAnchor

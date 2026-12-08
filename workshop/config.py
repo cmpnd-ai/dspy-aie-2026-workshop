@@ -20,7 +20,9 @@ from dspy_monty_interpreter import MontyInterpreter
 ROOT = Path(__file__).resolve().parent.parent
 
 # Read CMPND_API_KEY, OPENAI_API_KEY and TYPESAFE_API_KEY from the .env at the repo root.
-load_dotenv(ROOT / ".env")
+# override=True: .env wins over keys already exported in your shell, so traces land in the
+# org whose key you put here. A blank CMPND_API_KEY falls back to `cmpnd login`'s key.
+load_dotenv(ROOT / ".env", override=True)
 
 # The frontier model. We use OpenAI here because Claude Sonnet 5.5 and Opus 5.5 refused
 # dspy.RLM's action prompt in testing. Any model works for Predict and ReAct.

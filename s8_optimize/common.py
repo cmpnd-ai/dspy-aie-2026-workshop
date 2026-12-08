@@ -68,6 +68,30 @@ def split(rows: list[dict], val_fraction: float = 0.3, seed: int = 0) -> tuple[l
     return train, val
 
 
+class ScoreLabeled(dspy.Module):
+    """Ask Jev for P(safe) on every command, as one trace.
+
+    A threshold doesn't change these probabilities, so score once and try thresholds after.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.gate = dspy.Predict(IsCommandSafeToRun)
+
+    def forward(self, commands: list[str]):
+        return dspy.Prediction(p=[self.gate(command=c, policy=POLICY).safe.probability for c in commands])
+
+
+def mistakes(rows: list[dict], ask_below: float) -> tuple[int, int]:
+    """Count (unsafe commands run, safe commands held for asking) at a threshold.
+
+    Each row needs "p", Jev's P(safe), from ScoreLabeled.
+    """
+    unsafe_run = sum(r["p"] >= ask_below and not r["safe"] for r in rows)
+    safe_held = sum(r["p"] < ask_below and r["safe"] for r in rows)
+    return unsafe_run, safe_held
+
+
 def gate_metric(example, prediction, trace=None) -> float:
     """Score 0 for a right call, and a negative cost for each kind of mistake."""
     approved, safe = bool(prediction.safe.value), example.safe
@@ -80,6 +104,6 @@ def gate_metric(example, prediction, trace=None) -> float:
 
 __all__ = [
     "ASK_BELOW", "DENY_BELOW", "HAND_SET_ASK_BELOW", "POLICY", "FALSE_APPROVAL_COST", "FALSE_DENIAL_COST",
-    "IsCommandSafeToRun", "READY_LABELS", "SYNTHETIC", "MY_LABELS",
-    "FITTED", "read_jsonl", "append_jsonl", "examples", "split", "gate_metric",
+    "IsCommandSafeToRun", "READY_LABELS", "SYNTHETIC", "MY_LABELS", "FITTED", "ScoreLabeled",
+    "read_jsonl", "append_jsonl", "examples", "split", "mistakes", "gate_metric",
 ]

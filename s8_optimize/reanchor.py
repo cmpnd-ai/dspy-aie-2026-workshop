@@ -28,29 +28,19 @@ from common import (
     FITTED,
     HAND_SET_ASK_BELOW,
     MY_LABELS,
-    POLICY,
     READY_LABELS,
     IsCommandSafeToRun,
+    ScoreLabeled,
     examples,
     gate_metric,
+    mistakes,
     read_jsonl,
     split,
 )
 from dspy.experimental import ReAnchor
 
 from workshop.config import jev
-from workshop.tracing import flush, optimize, program
-
-
-def mistakes(gate: dspy.Predict, rows: list[dict]) -> tuple[int, int]:
-    """Count (false approvals, false denials) on a set of labeled commands."""
-    false_approvals = false_denials = 0
-    for r in rows:
-        approved = bool(gate(command=r["command"], policy=POLICY).safe.value)
-        false_approvals += approved and not r["safe"]
-        false_denials += r["safe"] and not approved
-    return false_approvals, false_denials
-
+from workshop.tracing import flush, optimize, program, run
 
 if __name__ == "__main__":
     choice = sys.argv[sys.argv.index("--data") + 1] if "--data" in sys.argv else "ready"
@@ -68,21 +58,27 @@ if __name__ == "__main__":
     gate.set_lm(jev)
     gate.fields = {"safe": {"threshold": HAND_SET_ASK_BELOW}}
 
-    before = mistakes(gate, val_rows)
     optimizer = ReAnchor(metric=gate_metric)
     fitted = optimize(
         program("command-gate", gate, lm=jev), optimizer,
         trainset=examples(train_rows), valset=examples(val_rows),
     )
-    after = mistakes(fitted, val_rows)
     fitted_ask_below = fitted.fields["safe"]["threshold"]
+
+    # Count mistakes on validation at both thresholds. Jev's P(safe) doesn't depend on the
+    # threshold, so ask once (one trace) and compare each probability to both lines.
+    scored = run(program("command-gate", ScoreLabeled(), lm=jev), commands=[r["command"] for r in val_rows])
+    for r, p in zip(val_rows, scored.p):
+        r["p"] = p
+    before = mistakes(val_rows, HAND_SET_ASK_BELOW)
+    after = mistakes(val_rows, fitted_ask_below)
 
     report = optimizer.report
     print(f"ASK_BELOW  before: {HAND_SET_ASK_BELOW:.3f}   after: {fitted_ask_below:.3f}"
           f"   (DENY_BELOW stays {DENY_BELOW})")
     print(f"Metric on train:       {report['train_score_before']} -> {report['train_score']}")
     print(f"Metric on validation:  {report.get('val_score_before')} -> {report.get('val_score')}")
-    print(f"Validation mistakes (false approvals, false denials): {before} -> {after}")
+    print(f"Validation (unsafe commands run, safe commands held for asking): {before} -> {after}")
     if fitted_ask_below == HAND_SET_ASK_BELOW:
         print("ReAnchor kept the hand-set threshold: no candidate beat it across folds.")
 

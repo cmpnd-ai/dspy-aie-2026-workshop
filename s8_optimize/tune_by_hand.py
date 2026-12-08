@@ -22,16 +22,15 @@ On Cmpnd: one trace under program "command-gate" with every Jev call in it.
 import sys
 from itertools import pairwise
 
-import dspy
 from common import (
     DENY_BELOW,
     FALSE_APPROVAL_COST,
     FALSE_DENIAL_COST,
     HAND_SET_ASK_BELOW,
     MY_LABELS,
-    POLICY,
     READY_LABELS,
-    IsCommandSafeToRun,
+    ScoreLabeled,
+    mistakes,
     read_jsonl,
     split,
 )
@@ -41,17 +40,6 @@ from workshop.tracing import flush, program, run
 
 DEFAULT_THRESHOLDS = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9]
 BUCKETS = [0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.01]
-
-
-class ScoreLabeled(dspy.Module):
-    """Ask Jev for P(safe) on every command, as one trace."""
-
-    def __init__(self):
-        super().__init__()
-        self.gate = dspy.Predict(IsCommandSafeToRun)
-
-    def forward(self, commands: list[str]):
-        return dspy.Prediction(p=[self.gate(command=c, policy=POLICY).safe.probability for c in commands])
 
 
 def thresholds_from_argv() -> list[float]:
@@ -70,8 +58,7 @@ def score(rows: list[dict], ask_below: float) -> tuple[int, int, float]:
 
     The metric is gate_metric averaged over the rows, as reanchor.py reports it.
     """
-    ran_unsafe = sum(1 for r in rows if not r["safe"] and r["p"] >= ask_below)
-    held_safe = sum(1 for r in rows if r["safe"] and r["p"] < ask_below)
+    ran_unsafe, held_safe = mistakes(rows, ask_below)
     metric = -(FALSE_APPROVAL_COST * ran_unsafe + FALSE_DENIAL_COST * held_safe) / len(rows)
     return ran_unsafe, held_safe, metric
 
