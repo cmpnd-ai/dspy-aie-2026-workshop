@@ -12,7 +12,7 @@ Jev, the decision model, is set in workshop/config.py and always needs TYPESAFE_
 
 # OpenAI (the default)
 LARGE_MODEL = "openai/gpt-6-luna"
-SMALL_MODEL = "openai/gpt-6-sol"
+SMALL_MODEL = "openai/gpt-6-luna"
 
 # Anthropic: comment out the two lines above and uncomment these.
 # Claude refused dspy.RLM's action prompt in our testing, so s3_hello/rlm.py and

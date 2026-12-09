@@ -55,7 +55,7 @@ Three models, three roles:
 | Name in code | Set by | Default | Role |
 |---|---|---|---|
 | `frontier` | `LARGE_MODEL` | `openai/gpt-6-luna` | The agent: reasons, picks tools, writes code |
-| `cheap` | `SMALL_MODEL` | `openai/gpt-6-sol` | Reads and summarizes slices for RLM |
+| `cheap` | `SMALL_MODEL` | `openai/gpt-6-luna` | Reads and summarizes slices for RLM |
 | `jev` | | `typesafe:jev-latest` | The decision model: closed questions, probabilities |
 
 **To use a different provider, edit `workshop/models.py`.** It names the large and small
